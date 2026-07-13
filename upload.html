@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ahmed-Afify | منصة رفع المواقع</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0d0a10; --surface:#130f18; --card:#1a1520; --border:#2e2438;
+    --accent:#d946a8; --accent2:#9333ea; --accent3:#ec4899;
+    --danger:#ef4444; --warning:#f59e0b; --text:#f0e8f4; --muted:#7c6d88;
+    --glow:0 0 20px rgba(217,70,168,0.35);
+    --grid-color:rgba(217,70,168,0.04); --blob-color:rgba(147,51,234,0.09);
+    --header-bg:rgba(13,10,16,0.92);
+  }
+  body.light {
+    --bg:#fdf4fb; --surface:#fff0fa; --card:#ffffff; --border:#f0d6eb;
+    --accent:#c026a0; --accent2:#7c3aed; --accent3:#db2777;
+    --danger:#dc2626; --warning:#d97706; --text:#1e0d1a; --muted:#9d7fa8;
+    --glow:0 0 20px rgba(192,38,160,0.2);
+    --grid-color:rgba(192,38,160,0.05); --blob-color:rgba(124,58,237,0.06);
+    --header-bg:rgba(253,244,251,0.95);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Cairo',sans-serif;min-height:100vh;overflow-x:hidden;transition:background .4s,color .4s;}
+  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(var(--grid-color) 1px,transparent 1px),linear-gradient(90deg,var(--grid-color) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+  body::after{content:'';position:fixed;top:-40%;left:-20%;width:60%;height:60%;background:radial-gradient(ellipse,var(--blob-color) 0%,transparent 70%);pointer-events:none;z-index:0;}
+
+  /* HEADER */
+  header{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:18px 40px;border-bottom:1px solid var(--border);background:var(--header-bg);backdrop-filter:blur(20px);transition:background .4s,border-color .4s;}
+  .logo{display:flex;align-items:center;gap:12px;}
+  .logo-icon{width:42px;height:42px;border:2px solid var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:15px;font-weight:700;color:var(--accent);animation:pulse-border 3s infinite;}
+  @keyframes pulse-border{0%,100%{box-shadow:0 0 10px rgba(217,70,168,0.3);}50%{box-shadow:0 0 28px rgba(217,70,168,0.65);}}
+  .logo-text{font-size:20px;font-weight:900;}
+  .logo-text span{color:var(--accent);}
+  .header-right{display:flex;align-items:center;gap:14px;}
+  .header-badge{background:rgba(217,70,168,0.1);border:1px solid rgba(217,70,168,0.3);color:var(--accent);padding:6px 16px;border-radius:20px;font-size:12px;font-family:'Space Mono',monospace;}
+  .theme-btn{width:56px;height:30px;background:var(--card);border:1.5px solid var(--accent);border-radius:15px;cursor:pointer;position:relative;flex-shrink:0;outline:none;display:flex;align-items:center;justify-content:space-between;padding:0 6px;font-size:13px;transition:background .3s;}
+  .theme-btn .knob{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:var(--accent);transition:transform .35s cubic-bezier(.4,0,.2,1);box-shadow:0 0 8px rgba(217,70,168,0.6);}
+  body.light .theme-btn .knob{transform:translateX(-26px);}
+
+  /* LAYOUT */
+  .container{position:relative;z-index:5;max-width:1400px;margin:0 auto;padding:40px 30px;display:grid;grid-template-columns:1fr 380px;gap:30px;}
+  .upload-section{display:flex;flex-direction:column;gap:24px;}
+  .section-title{font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:10px;}
+  .section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+  /* DROP ZONE */
+  .drop-zone{border:2px dashed var(--border);border-radius:16px;padding:60px 40px;text-align:center;cursor:pointer;transition:all .3s;background:var(--card);position:relative;overflow:hidden;}
+  .drop-zone::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(217,70,168,0.07) 0%,transparent 70%);opacity:0;transition:opacity .3s;}
+  .drop-zone:hover::before,.drop-zone.dragover::before{opacity:1;}
+  .drop-zone:hover,.drop-zone.dragover{border-color:var(--accent);box-shadow:0 0 30px rgba(217,70,168,0.15);}
+  .drop-icon{width:80px;height:80px;margin:0 auto 20px;background:rgba(217,70,168,0.1);border:1px solid rgba(217,70,168,0.3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;transition:transform .3s;}
+  .drop-zone:hover .drop-icon{transform:scale(1.1) translateY(-4px);}
+  .drop-title{font-size:22px;font-weight:700;margin-bottom:8px;}
+  .drop-sub{color:var(--muted);font-size:14px;margin-bottom:24px;}
+  .btn-upload{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;font-family:'Cairo',sans-serif;font-weight:700;font-size:15px;padding:12px 28px;border-radius:10px;border:none;cursor:pointer;transition:all .2s;}
+  .btn-upload:hover{filter:brightness(1.15);transform:translateY(-2px);box-shadow:0 8px 20px rgba(217,70,168,0.35);}
+
+  /* CONDITIONS */
+  .conditions-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;}
+  .cond-title{font-size:15px;font-weight:700;margin-bottom:16px;color:var(--warning);display:flex;align-items:center;gap:8px;}
+  .cond-list{list-style:none;display:flex;flex-direction:column;gap:10px;}
+  .cond-list li{display:flex;align-items:flex-start;gap:10px;font-size:13.5px;line-height:1.6;color:var(--muted);}
+  .cond-list li::before{content:'◆';color:var(--accent);font-size:8px;margin-top:5px;flex-shrink:0;}
+
+  /* PROGRESS */
+  .progress-wrap{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;display:none;}
+  .progress-wrap.active{display:block;}
+  .progress-label{display:flex;justify-content:space-between;margin-bottom:12px;font-size:13px;}
+  .progress-bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:4px;width:0%;transition:width .3s ease;box-shadow:0 0 10px rgba(217,70,168,0.5);}
+
+  /* FILE CARDS */
+  .file-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;display:flex;align-items:center;gap:14px;transition:all .2s;position:relative;overflow:hidden;animation:slideIn .4s ease;}
+  @keyframes slideIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+  .file-card::before{content:'';position:absolute;right:0;top:0;bottom:0;width:3px;background:var(--accent);border-radius:0 14px 14px 0;}
+  .file-card:hover{border-color:rgba(217,70,168,0.35);transform:translateX(-3px);}
+
+  /* Site thumbnail */
+  .site-thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;border:2px solid var(--border);flex-shrink:0;cursor:pointer;transition:border-color .2s;background:var(--bg);}
+  .site-thumb:hover{border-color:var(--accent);}
+  .site-thumb-placeholder{width:56px;height:56px;border-radius:10px;border:2px dashed var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;background:var(--bg);transition:border-color .2s;}
+  .site-thumb-placeholder:hover{border-color:var(--accent);}
+
+  .file-info{flex:1;min-width:0;}
+  .file-name-wrap{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+  .file-name{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border-bottom:1px dashed transparent;transition:border-color .2s;}
+  .file-name:hover{border-bottom-color:var(--accent);color:var(--accent);}
+  .file-meta{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;}
+  .file-actions{display:flex;gap:7px;align-items:center;flex-shrink:0;}
+
+  .btn-sm{padding:7px 13px;border-radius:8px;font-size:12px;font-weight:700;font-family:'Cairo',sans-serif;border:none;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px;}
+  .btn-view  {background:rgba(217,70,168,0.12);border:1px solid rgba(217,70,168,0.3);color:var(--accent);}
+  .btn-view:hover  {background:var(--accent);color:#fff;}
+  .btn-edit  {background:rgba(147,51,234,0.1);border:1px solid rgba(147,51,234,0.3);color:var(--accent2);}
+  .btn-edit:hover  {background:var(--accent2);color:#fff;}
+  .btn-delete{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:var(--danger);}
+  .btn-delete:hover{background:var(--danger);color:#fff;}
+  .btn-update{background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:#10b981;}
+  .btn-update:hover{background:#10b981;color:#fff;}
+
+  /* SIDEBAR */
+  .sidebar{display:flex;flex-direction:column;gap:24px;}
+  .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;text-align:center;transition:all .2s;}
+  .stat-card:hover{border-color:rgba(217,70,168,0.35);transform:translateY(-2px);}
+  .stat-num{font-size:32px;font-weight:900;font-family:'Space Mono',monospace;color:var(--accent);line-height:1;margin-bottom:6px;}
+  .stat-label{font-size:12px;color:var(--muted);}
+  .stat-card.green .stat-num{color:#10b981;}
+  .stat-card.purple .stat-num{color:var(--accent2);}
+  .stat-card.orange .stat-num{color:var(--warning);}
+  .link-card,.how-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;}
+  .link-title{font-size:14px;font-weight:700;margin-bottom:16px;color:var(--accent3);display:flex;align-items:center;gap:8px;}
+  .link-item{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:11px 14px;margin-bottom:10px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .2s;color:var(--text);}
+  .link-item:hover{border-color:var(--accent3);background:rgba(217,70,168,0.05);}
+  .link-dot{width:8px;height:8px;border-radius:50%;background:var(--accent3);flex-shrink:0;box-shadow:0 0 6px var(--accent3);animation:blink 1.5s infinite;}
+  .link-url{font-size:12px;font-family:'Space Mono',monospace;color:var(--accent3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;}
+  .link-arrow{color:var(--muted);font-size:14px;}
+  .how-title{font-size:14px;font-weight:700;margin-bottom:16px;color:var(--accent2);display:flex;align-items:center;gap:8px;}
+  .steps{display:flex;flex-direction:column;gap:12px;}
+  .step{display:flex;gap:12px;align-items:flex-start;}
+  .step-num{width:28px;height:28px;background:rgba(147,51,234,0.15);border:1px solid rgba(147,51,234,0.4);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--accent2);flex-shrink:0;font-family:'Space Mono',monospace;}
+  .step-text{font-size:13px;color:var(--muted);line-height:1.6;}
+  .step-text strong{color:var(--text);}
+
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+  .badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+  .badge-live{background:rgba(217,70,168,0.12);border:1px solid rgba(217,70,168,0.35);color:var(--accent);}
+  .badge-live::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);animation:blink 1.5s infinite;}
+
+  /* PREVIEW MODAL */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(8px);}
+  .modal-overlay.open{opacity:1;pointer-events:all;}
+  .modal{background:var(--surface);border:1px solid var(--border);border-radius:20px;width:90%;max-width:900px;max-height:85vh;display:flex;flex-direction:column;transform:scale(0.95);transition:transform .3s,background .4s;overflow:hidden;}
+  .modal-overlay.open .modal{transform:scale(1);}
+  .modal-header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--border);}
+  .modal-title{font-size:16px;font-weight:700;}
+  .modal-path{font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;margin-top:2px;}
+  .modal-close{width:36px;height:36px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:var(--danger);border-radius:8px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+  .modal-close:hover{background:var(--danger);color:#fff;}
+  #preview-frame{width:100%;height:60vh;border:none;background:#fff;}
+  .modal-footer{padding:14px 24px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .modal-link-display{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:9px 14px;font-size:12px;font-family:'Space Mono',monospace;color:var(--accent);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .btn-open{background:var(--accent);color:#fff;font-family:'Cairo',sans-serif;font-weight:700;font-size:13px;padding:10px 20px;border:none;border-radius:8px;cursor:pointer;transition:all .2s;white-space:nowrap;}
+  .btn-open:hover{filter:brightness(1.15);transform:translateY(-1px);}
+
+  /* EDIT MODAL */
+  .edit-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:2000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(8px);}
+  .edit-modal-overlay.open{opacity:1;pointer-events:all;}
+  .edit-modal{background:var(--surface);border:1px solid var(--border);border-radius:20px;width:90%;max-width:460px;padding:32px;transform:scale(0.95);transition:transform .3s;}
+  .edit-modal-overlay.open .edit-modal{transform:scale(1);}
+  .edit-modal h3{font-size:18px;font-weight:900;margin-bottom:24px;color:var(--text);}
+
+  .form-group{margin-bottom:20px;}
+  .form-label{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px;display:block;letter-spacing:1px;}
+  .form-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text);font-family:'Cairo',sans-serif;font-size:14px;outline:none;transition:border-color .2s;}
+  .form-input:focus{border-color:var(--accent);}
+
+  /* Image picker */
+  .img-picker-area{border:2px dashed var(--border);border-radius:12px;padding:20px;text-align:center;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+  .img-picker-area:hover{border-color:var(--accent);background:rgba(217,70,168,0.04);}
+  .img-picker-area.has-img{border-style:solid;border-color:var(--accent);}
+  .img-preview{width:100%;max-height:140px;object-fit:cover;border-radius:8px;display:none;}
+  .img-preview.show{display:block;}
+  .img-picker-hint{color:var(--muted);font-size:13px;margin-top:8px;}
+
+  .edit-actions{display:flex;gap:12px;margin-top:8px;}
+  .btn-save{flex:1;background:var(--accent);color:#fff;font-family:'Cairo',sans-serif;font-weight:700;font-size:15px;padding:13px;border-radius:10px;border:none;cursor:pointer;transition:all .2s;}
+  .btn-save:hover{filter:brightness(1.1);transform:translateY(-1px);}
+  .btn-cancel{flex:1;background:var(--card);color:var(--muted);font-family:'Cairo',sans-serif;font-weight:700;font-size:15px;padding:13px;border-radius:10px;border:1px solid var(--border);cursor:pointer;transition:all .2s;}
+  .btn-cancel:hover{border-color:var(--accent);color:var(--text);}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--card);border:1px solid var(--accent3);color:var(--accent3);padding:12px 24px;border-radius:10px;font-size:13px;font-weight:600;opacity:0;transition:all .3s;z-index:9999;box-shadow:0 10px 30px rgba(0,0,0,0.4);pointer-events:none;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .empty-state{text-align:center;padding:60px 20px;color:var(--muted);}
+  .empty-state .empty-icon{font-size:48px;margin-bottom:16px;opacity:0.4;}
+  .empty-state p{font-size:14px;}
+  input[type="file"]{display:none;}
+
+  @media(max-width:900px){.container{grid-template-columns:1fr;}header{padding:16px 20px;}.container{padding:20px 16px;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">AA</div>
+    <div>
+      <div class="logo-text"><span>Ahmed</span>-Afify</div>
+      <div style="font-size:11px;color:var(--muted);">منصة رفع المواقع</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="header-badge">HTML HOST v2.0</div>
+    <button class="theme-btn" onclick="toggleTheme()">
+      <span style="z-index:1;line-height:1">🌙</span>
+      <span style="z-index:1;line-height:1">☀️</span>
+      <div class="knob"></div>
+    </button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="upload-section">
+    <p class="section-title">رفع موقع جديد</p>
+
+    <div class="drop-zone" id="dropZone" onclick="document.getElementById('folderInput').click()">
+      <div class="drop-icon">📁</div>
+      <div class="drop-title">ارفع مجلد الموقع</div>
+      <div class="drop-sub">اسحب وأفلت مجلد <strong style="color:var(--accent)">index</strong> هنا، أو اضغط للاختيار</div>
+      <button class="btn-upload" onclick="event.stopPropagation();document.getElementById('folderInput').click()">⬆ اختر مجلد</button>
+    </div>
+
+    <input type="file" id="folderInput" webkitdirectory multiple>
+    <input type="file" id="updateInput" webkitdirectory multiple style="display:none">
+    <input type="file" id="thumbInput" accept="image/*" style="display:none">
+
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-label">
+        <span id="progressText">جاري الرفع...</span>
+        <span id="progressPercent">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div class="conditions-card">
+      <div class="cond-title">⚠ شروط رفع الملف</div>
+      <ul class="cond-list">
+        <li>يجب أن يكون المجلد المرفوع اسمه <strong style="color:var(--accent)">index</strong> بالضبط</li>
+        <li>يجب أن يحتوي مجلد index على ملف <strong style="color:var(--accent)">index.html</strong> مباشرةً بداخله</li>
+        <li>الحجم الأقصى للملف الواحد: <strong style="color:var(--warning)">10 MB</strong></li>
+        <li>الحجم الأقصى لإجمالي المجلد: <strong style="color:var(--warning)">50 MB</strong></li>
+        <li>جميع أنواع الملفات مدعومة: HTML، CSS، JS، صور، خطوط، فيديو، صوت، وغيرها</li>
+        <li>الملفات التنفيذية (.exe, .bat) وسكريبتات الخادم (.php, .py) غير مسموح بها</li>
+        <li>كل موقع مرفوع يُخزّن في مجلد <strong style="color:var(--accent)">save</strong> تلقائياً</li>
+        <li>يمكنك تعديل اسم وصورة كل موقع بالضغط على زر <strong>تعديل</strong></li>
+      </ul>
+    </div>
+
+    <p class="section-title">المواقع المرفوعة</p>
+    <div id="filesList"></div>
+  </div>
+
+  <div class="sidebar">
+    <p class="section-title">إحصائيات</p>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">مجموع المواقع</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-num" id="statSize">0</div>
+        <div class="stat-label">MB إجمالي الحجم</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-num" id="statUpdates">0</div>
+        <div class="stat-label">عدد التحديثات</div>
+      </div>
+      <div class="stat-card orange">
+        <div class="stat-num" id="statToday">0</div>
+        <div class="stat-label">رفع اليوم</div>
+      </div>
+    </div>
+
+    <div class="link-card">
+      <div class="link-title">🔗 روابط Ahmed-Afify النشطة</div>
+      <div id="activeLinks">
+        <p style="font-size:13px;color:var(--muted);text-align:center;padding:20px 0;">لا توجد مواقع مرفوعة حالياً</p>
+      </div>
+    </div>
+
+    <div class="how-card">
+      <div class="how-title">🔄 كيفية التحديث</div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-text">اضغط زر <strong>تحديث</strong> بجانب الموقع</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-text">اختر مجلد <strong>index</strong> الجديد المحدّث</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-text">تُستبدل الملفات القديمة <strong>تلقائياً</strong></div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-text">الرابط <strong>لن يتغير</strong> بعد التحديث</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PREVIEW MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modalTitle">عرض الموقع</div>
+        <div class="modal-path" id="modalPath"></div>
+      </div>
+      <button class="modal-close" onclick="closePreview()">✕</button>
+    </div>
+    <div style="flex:1;overflow:hidden;"><iframe id="preview-frame" sandbox="allow-scripts allow-same-origin allow-modals"></iframe></div>
+    <div class="modal-footer">
+      <div class="modal-link-display" id="modalLink"></div>
+      <button class="btn-open" id="openInBrowserBtn">🌐 فتح في المتصفح</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="edit-modal-overlay" id="editModalOverlay">
+  <div class="edit-modal">
+    <h3>✏️ تعديل بيانات الموقع</h3>
+
+    <div class="form-group">
+      <label class="form-label">اسم الموقع</label>
+      <input class="form-input" id="editNameInput" type="text" placeholder="أدخل اسم الموقع...">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">صورة الموقع</label>
+      <div class="img-picker-area" id="imgPickerArea" onclick="document.getElementById('thumbInput').click()">
+        <img class="img-preview" id="imgPreview" src="" alt="">
+        <div id="imgHint">
+          <div style="font-size:32px;margin-bottom:8px;">🖼️</div>
+          <div class="img-picker-hint">اضغط لاختيار صورة أو اسحبها هنا</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="edit-actions">
+      <button class="btn-cancel" onclick="closeEditModal()">إلغاء</button>
+      <button class="btn-save" onclick="saveEdit()">💾 حفظ التغييرات</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════
+let sites = [];
+let stats = { updates:0, today:0, todayDate:'' };
+let updateTarget = null;
+let editTarget    = null;
+let editThumbData = null;
+let currentBlobUrl = null;
+
+try { sites = JSON.parse(localStorage.getItem('aa-sites') || '[]'); } catch(e){}
+try {
+  const s = JSON.parse(localStorage.getItem('aa-stats') || '{}');
+  stats.updates   = s.updates   || 0;
+  stats.today     = s.today     || 0;
+  stats.todayDate = s.todayDate || '';
+} catch(e){}
+
+const todayStr = new Date().toDateString();
+if (stats.todayDate !== todayStr) { stats.today = 0; stats.todayDate = todayStr; saveStats(); }
+
+// ══════════════════════════════════════════════════════
+// THEME
+// ══════════════════════════════════════════════════════
+let isLight = localStorage.getItem('aa-theme') === 'light';
+if (isLight) document.body.classList.add('light');
+function toggleTheme() {
+  isLight = !isLight;
+  document.body.classList.toggle('light', isLight);
+  localStorage.setItem('aa-theme', isLight ? 'light' : 'dark');
+}
+
+// ══════════════════════════════════════════════════════
+// DRAG & DROP
+// ══════════════════════════════════════════════════════
+const dropZone = document.getElementById('dropZone');
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault(); dropZone.classList.remove('dragover');
+  handleDrop([...e.dataTransfer.items]);
+});
+
+document.getElementById('folderInput').addEventListener('change', e => { processFiles([...e.target.files], false); e.target.value = ''; });
+document.getElementById('updateInput').addEventListener('change', e => { processFiles([...e.target.files], true);  e.target.value = ''; });
+
+async function handleDrop(items) {
+  const collected = [];
+  const entries = items.filter(i => i.kind === 'file').map(i => i.webkitGetAsEntry());
+  for (const e of entries) await collectEntries(e, collected, '');
+  processFiles(collected.map(c => c.file), false, collected.map(c => c.path));
+}
+
+function collectEntries(entry, out, base) {
+  return new Promise(resolve => {
+    if (entry.isFile) {
+      entry.file(f => { out.push({ file:f, path: base + '/' + entry.name }); resolve(); });
+    } else if (entry.isDirectory) {
+      entry.createReader().readEntries(async children => {
+        for (const c of children) await collectEntries(c, out, base + '/' + entry.name);
+        resolve();
+      });
+    } else resolve();
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// PROCESS FILES — supports ALL file types
+// ══════════════════════════════════════════════════════
+// Only block truly dangerous executables
+const BLOCKED_EXTS = ['exe','bat','cmd','com','msi','scr','ps1','vbs','jar','sh','php','py','rb','pl','asp','aspx','cgi'];
+
+async function processFiles(fileList, isUpdate, customPaths) {
+  if (!fileList.length) return;
+
+  const fileMap = {};
+  for (let i = 0; i < fileList.length; i++) {
+    const file = fileList[i];
+    const rawPath = customPaths ? customPaths[i] : (file.webkitRelativePath || file.name);
+    const normPath = rawPath.replace(/\\/g, '/').replace(/^\/+/, '');
+    fileMap[normPath] = file;
+  }
+
+  // Find index.html directly inside "index" folder
+  const indexKey = findIndexHtml(fileMap);
+  if (!indexKey) {
+    showToast('❌ لم يتم العثور على index.html داخل مجلد index', 'error');
+    console.warn('Paths:', Object.keys(fileMap));
+    return;
+  }
+
+  // Block dangerous executables only
+  for (const [p, file] of Object.entries(fileMap)) {
+    const ext = p.split('.').pop().toLowerCase();
+    if (BLOCKED_EXTS.includes(ext)) {
+      showToast(`❌ نوع الملف غير مسموح: .${ext}`, 'error');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      showToast(`❌ الملف "${file.name}" أكبر من 10MB`, 'error');
+      return;
+    }
+  }
+
+  const totalSize = Object.values(fileMap).reduce((s, f) => s + f.size, 0);
+  if (totalSize > 50 * 1024 * 1024) { showToast('❌ إجمالي حجم المجلد أكبر من 50MB', 'error'); return; }
+
+  showProgress();
+  const savedFiles = {};
+  const entries = Object.entries(fileMap);
+  for (let i = 0; i < entries.length; i++) {
+    const [p, file] = entries[i];
+    updateProgress(Math.round(((i+1)/entries.length)*100), `حفظ: ${file.name}`);
+    savedFiles[p] = await readAsDataURL(file);
+    await delay(15);
+  }
+  updateProgress(100, 'اكتمل الرفع ✓');
+  await delay(400);
+  hideProgress();
+
+  if (isUpdate && updateTarget !== null) {
+    const old = sites[updateTarget];
+    old.files     = savedFiles;
+    old.indexKey  = indexKey;
+    old.size      = fmtSize(totalSize);
+    old.updatedAt = new Date().toLocaleString('ar-EG');
+    stats.updates++;
+    saveSites(); saveStats();
+    updateTarget = null;
+    showToast('✅ تم تحديث الموقع بنجاح!');
+  } else {
+    const siteId = 'site-' + Date.now();
+    sites.push({
+      id: siteId,
+      name: 'موقع-' + (sites.length + 1),
+      thumb: null,
+      files: savedFiles,
+      indexKey,
+      size: fmtSize(totalSize),
+      uploadedAt: new Date().toLocaleString('ar-EG'),
+      updatedAt: null
+    });
+    stats.today++;
+    saveSites(); saveStats();
+    showToast('✅ تم رفع الموقع وحفظه في مجلد save!');
+  }
+  renderAll();
+}
+
+// Find index.html whose immediate parent folder is named "index"
+function findIndexHtml(fileMap) {
+  for (const p of Object.keys(fileMap)) {
+    const parts = p.split('/').filter(Boolean);
+    if (parts.length >= 2
+      && parts[parts.length - 1].toLowerCase() === 'index.html'
+      && parts[parts.length - 2].toLowerCase() === 'index') {
+      return p;
+    }
+  }
+  return null;
+}
+
+// ══════════════════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════════════════
+function renderAll() { renderFiles(); renderStats(); renderLinks(); }
+
+function renderFiles() {
+  const c = document.getElementById('filesList');
+  if (!sites.length) {
+    c.innerHTML = `<div class="empty-state"><div class="empty-icon">🌐</div><p>لم يتم رفع أي موقع بعد</p><p style="margin-top:6px;font-size:12px;">ارفع مجلد index يحتوي على index.html للبدء</p></div>`;
+    return;
+  }
+  c.innerHTML = '';
+  sites.forEach((s, i) => {
+    const d = document.createElement('div');
+    d.className = 'file-card';
+
+    // Thumbnail
+    const thumbEl = s.thumb
+      ? `<img class="site-thumb" src="${s.thumb}" alt="" onclick="openEditModal(${i})" title="اضغط لتغيير الصورة">`
+      : `<div class="site-thumb-placeholder" onclick="openEditModal(${i})" title="اضغط لإضافة صورة">🌐</div>`;
+
+    d.innerHTML = `
+      ${thumbEl}
+      <div class="file-info">
+        <div class="file-name-wrap">
+          <div class="file-name" onclick="openEditModal(${i})" title="اضغط لتغيير الاسم">${escHtml(s.name)}</div>
+          <span style="font-size:11px;color:var(--muted);cursor:pointer" onclick="openEditModal(${i})" title="تعديل">✏️</span>
+        </div>
+        <div class="file-meta">
+          <span>📅 ${s.uploadedAt}</span>
+          <span>💾 ${s.size}</span>
+          ${s.updatedAt ? `<span>🔄 ${s.updatedAt}</span>` : ''}
+        </div>
+        <div style="margin-top:6px;"><span class="badge badge-live">● نشط</span></div>
+      </div>
+      <div class="file-actions">
+        <button class="btn-sm btn-view"   onclick="openPreview(${i})">👁 عرض</button>
+        <button class="btn-sm btn-edit"   onclick="openEditModal(${i})">✏️ تعديل</button>
+        <button class="btn-sm btn-update" onclick="triggerUpdate(${i})">🔄</button>
+        <button class="btn-sm btn-delete" onclick="deleteSite(${i})">🗑</button>
+      </div>`;
+    c.appendChild(d);
+  });
+}
+
+function renderStats() {
+  document.getElementById('statTotal').textContent   = sites.length;
+  document.getElementById('statUpdates').textContent = stats.updates;
+  document.getElementById('statToday').textContent   = stats.today;
+  const mb = sites.reduce((s, x) => { const m = (x.size||'').match(/([\d.]+)\s*MB/); return s+(m?parseFloat(m[1]):0); }, 0);
+  document.getElementById('statSize').textContent = mb.toFixed(1);
+}
+
+function renderLinks() {
+  const c = document.getElementById('activeLinks');
+  if (!sites.length) { c.innerHTML = '<p style="font-size:13px;color:var(--muted);text-align:center;padding:20px 0;">لا توجد مواقع مرفوعة حالياً</p>'; return; }
+  c.innerHTML = '';
+  sites.forEach((s, i) => {
+    const el = document.createElement('div');
+    el.className = 'link-item';
+    el.innerHTML = `<div class="link-dot"></div><div class="link-url">Ahmed-Afify/${s.id}</div><span class="link-arrow">↗</span>`;
+    el.onclick = () => openPreview(i);
+    c.appendChild(el);
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// EDIT MODAL — name + thumbnail
+// ══════════════════════════════════════════════════════
+function openEditModal(idx) {
+  editTarget = idx;
+  editThumbData = null;
+  const site = sites[idx];
+  document.getElementById('editNameInput').value = site.name;
+
+  const preview = document.getElementById('imgPreview');
+  const hint    = document.getElementById('imgHint');
+  const area    = document.getElementById('imgPickerArea');
+
+  if (site.thumb) {
+    preview.src = site.thumb;
+    preview.classList.add('show');
+    hint.style.display = 'none';
+    area.classList.add('has-img');
+  } else {
+    preview.classList.remove('show');
+    hint.style.display = 'block';
+    area.classList.remove('has-img');
+  }
+
+  document.getElementById('editModalOverlay').classList.add('open');
+}
+
+function closeEditModal() {
+  document.getElementById('editModalOverlay').classList.remove('open');
+  editTarget = null;
+  editThumbData = null;
+}
+
+// Thumb input change
+document.getElementById('thumbInput').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const dataUrl = await readAsDataURL(file);
+  editThumbData = dataUrl;
+
+  const preview = document.getElementById('imgPreview');
+  const hint    = document.getElementById('imgHint');
+  const area    = document.getElementById('imgPickerArea');
+  preview.src = dataUrl;
+  preview.classList.add('show');
+  hint.style.display = 'none';
+  area.classList.add('has-img');
+  e.target.value = '';
+});
+
+// Drag image into picker area
+const imgArea = document.getElementById('imgPickerArea');
+imgArea.addEventListener('dragover', e => { e.preventDefault(); imgArea.style.borderColor='var(--accent)'; });
+imgArea.addEventListener('dragleave', () => { imgArea.style.borderColor=''; });
+imgArea.addEventListener('drop', async e => {
+  e.preventDefault(); imgArea.style.borderColor='';
+  const file = [...e.dataTransfer.files].find(f => f.type.startsWith('image/'));
+  if (!file) return;
+  const dataUrl = await readAsDataURL(file);
+  editThumbData = dataUrl;
+  document.getElementById('imgPreview').src = dataUrl;
+  document.getElementById('imgPreview').classList.add('show');
+  document.getElementById('imgHint').style.display = 'none';
+  imgArea.classList.add('has-img');
+});
+
+function saveEdit() {
+  if (editTarget === null) return;
+  const name = document.getElementById('editNameInput').value.trim();
+  if (!name) { showToast('❌ الاسم لا يمكن أن يكون فارغاً', 'error'); return; }
+
+  sites[editTarget].name = name;
+  if (editThumbData) sites[editTarget].thumb = editThumbData;
+
+  saveSites();
+  renderAll();
+  closeEditModal();
+  showToast('✅ تم حفظ التغييرات!');
+}
+
+document.getElementById('editModalOverlay').addEventListener('click', e => {
+  if (e.target.id === 'editModalOverlay') closeEditModal();
+});
+
+// ══════════════════════════════════════════════════════
+// PREVIEW
+// ══════════════════════════════════════════════════════
+function openPreview(idx) {
+  const site = sites[idx];
+  if (!site) return;
+
+  const key = site.indexKey || findIndexHtml(site.files);
+  if (!key || !site.files[key]) { showToast('❌ لم يتم العثور على index.html داخل مجلد index', 'error'); return; }
+
+  fetch(site.files[key])
+    .then(r => r.text())
+    .then(html => {
+      let out = html;
+      for (const [p, dataUrl] of Object.entries(site.files)) {
+        const fname = p.split('/').pop();
+        out = out.replace(
+          new RegExp(`(src|href)=["'](?!https?://|data:|#|mailto:)[^"']*?${escapeRx(fname)}["']`, 'g'),
+          `$1="${dataUrl}"`
+        );
+      }
+      const blob = new Blob([out], { type:'text/html' });
+      if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
+      currentBlobUrl = URL.createObjectURL(blob);
+      showPreviewModal(site, currentBlobUrl, key);
+    })
+    .catch(() => showPreviewModal(site, site.files[key], key));
+}
+
+function showPreviewModal(site, src, key) {
+  document.getElementById('preview-frame').src = src;
+  document.getElementById('modalTitle').textContent = site.name;
+  document.getElementById('modalPath').textContent  = `save/${site.id}/${key}`;
+  document.getElementById('modalLink').textContent  = `Ahmed-Afify/${site.id}`;
+  document.getElementById('openInBrowserBtn').onclick = () => window.open(src, '_blank');
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closePreview() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.getElementById('preview-frame').src = '';
+}
+document.getElementById('modalOverlay').addEventListener('click', e => { if (e.target.id === 'modalOverlay') closePreview(); });
+
+// ══════════════════════════════════════════════════════
+// UPDATE / DELETE
+// ══════════════════════════════════════════════════════
+function triggerUpdate(idx) { updateTarget = idx; document.getElementById('updateInput').click(); }
+
+function deleteSite(idx) {
+  if (!confirm(`هل أنت متأكد من حذف "${sites[idx].name}"؟`)) return;
+  sites.splice(idx, 1); saveSites(); renderAll();
+  showToast('🗑 تم حذف الموقع', 'error');
+}
+
+// ══════════════════════════════════════════════════════
+// PROGRESS
+// ══════════════════════════════════════════════════════
+function showProgress()  { document.getElementById('progressWrap').classList.add('active'); updateProgress(0,'جاري الرفع...'); }
+function hideProgress()  { document.getElementById('progressWrap').classList.remove('active'); }
+function updateProgress(p, t) {
+  document.getElementById('progressFill').style.width = p + '%';
+  document.getElementById('progressPercent').textContent = p + '%';
+  document.getElementById('progressText').textContent = t;
+}
+
+// ══════════════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════════════
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderColor = type === 'error' ? 'var(--danger)' : 'var(--accent3)';
+  t.style.color       = type === 'error' ? 'var(--danger)' : 'var(--accent3)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ══════════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════════
+function readAsDataURL(file) {
+  return new Promise(r => { const fr = new FileReader(); fr.onload = e => r(e.target.result); fr.readAsDataURL(file); });
+}
+function fmtSize(b) {
+  if (b < 1024) return b + ' B';
+  if (b < 1048576) return (b/1024).toFixed(1) + ' KB';
+  return (b/1048576).toFixed(2) + ' MB';
+}
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+function escapeRx(s) { return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function saveSites() { try { localStorage.setItem('aa-sites', JSON.stringify(sites)); } catch(e){} }
+function saveStats() { try { localStorage.setItem('aa-stats', JSON.stringify(stats)); } catch(e){} }
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+renderAll();
+</script>
+</body>
+</html>
